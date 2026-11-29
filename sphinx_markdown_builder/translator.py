@@ -418,9 +418,10 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         known so far, so an inline first occurrence without an explanation stays plain, and the next one that has it
         is the first. The footnotes are written at the end, so they always have it.
         A footnote marker can't link where text isn't escaped (e.g., a code block), so the inline form is used there.
-        Signatures (e.g., the keyword-only `*`) and headings keep their abbreviations as plain text: an explanation in a
-        heading would change the anchor that Markdown derives from its text, so links to the section would break.
-        Their explanation is still kept for the later occurrences.
+        Signatures (e.g., the keyword-only `*`), headings and link text keep their abbreviations as plain text:
+        an explanation in a heading would change the anchor that Markdown derives from its text, so links to the section
+        would break, and a footnote marker inside link text breaks the link. A link to a heading (e.g., a toctree
+        entry) then shows the heading's text. Their explanation is still kept for the later occurrences.
         """
         # A wrapped role keeps the source line break (`US` newline `GDP`), so whitespace is normalized for the lookup.
         text = " ".join(node.astext().split())
@@ -624,7 +625,9 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         raise nodes.SkipNode
 
     @pushing_context
+    @pushing_status
     def visit_reference(self, node: nodes.reference):
+        self._push_status(plain_abbreviations=True)
         ref_id: str | None = node.get("refid")
         ref_uri: str = node.get("refuri", "")
         is_internal = bool(node.get("internal", self.status.default_ref_internal))
@@ -655,7 +658,9 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         return posixpath.join(self.config.markdown_http_base, url.lstrip("/"))
 
     @pushing_context
+    @pushing_status
     def visit_download_reference(self, node):
+        self._push_status(plain_abbreviations=True)
         # Sphinx sets `refuri` for external targets; preserve those URLs verbatim.
         if "refuri" in node:
             target = node["refuri"]

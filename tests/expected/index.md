@@ -72,7 +72,7 @@
   * [Other text](blocks.md#other-text)
   * [Text that looks like Markdown](blocks.md#text-that-looks-like-markdown)
   * [Abbreviations](blocks.md#abbreviations)
-    * [A heading keeps the TOC (table of contents) plain](blocks.md#a-heading-keeps-the-toc-plain)
+    * [A heading keeps the TOC plain](blocks.md#a-heading-keeps-the-toc-plain)
   * [Raw blocks](blocks.md#raw-blocks)
   * [Referencing terms from a glossary](blocks.md#referencing-terms-from-a-glossary)
   * [Http domain directive](blocks.md#http-domain-directive)
