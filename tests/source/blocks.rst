@@ -120,6 +120,9 @@ reStructuredText would start a list at these markers, but not on the continuatio
 Abbreviations
 -------------
 
+.. contents:: A table of contents links to a heading with its plain abbreviation
+   :local:
+
 A sentence with an :abbr:`LLM (Large Language Model)` in the middle.
 Repeating an :abbr:`LLM` doesn't repeat its explanation, and neither does a third :abbr:`LLM`,
 while an :abbr:`ANN (Artificial Neural Network)` has an explanation of its own.

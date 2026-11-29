@@ -110,6 +110,10 @@ reStructuredText would start a list at these markers, but not on the continuatio
 
 ## Abbreviations
 
+> ##### A table of contents links to a heading with its plain abbreviation
+> 
+> * [A heading keeps the TOC plain](#a-heading-keeps-the-toc-plain)
+
 A sentence with an LLM (Large Language Model) in the middle.
 Repeating an LLM doesn’t repeat its explanation, and neither does a third LLM,
 while an ANN (Artificial Neural Network) has an explanation of its own.

@@ -122,6 +122,10 @@ reStructuredText would start a list at these markers, but not on the continuatio
 
 ## Abbreviations
 
+> ##### A table of contents links to a heading with its plain abbreviation
+> 
+> - [A heading keeps the TOC plain](#a-heading-keeps-the-toc-plain)
+
 A sentence with an LLM[^abbr-1] in the middle. Repeating an LLM[^abbr-1] doesn’t repeat its explanation, and neither does a third LLM[^abbr-1], while an ANN[^abbr-2] has an explanation of its own. An API[^abbr-3] may be explained only later, as an API[^abbr-3]. A bare RST[^abbr-4], never explained, has no explanation.
 
 ```default
