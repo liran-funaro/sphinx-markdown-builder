@@ -113,7 +113,7 @@ reStructuredText would start a list at these markers, but not on the continuatio
 A sentence with an LLM (Large Language Model) in the middle.
 Repeating an LLM doesn’t repeat its explanation, and neither does a third LLM,
 while an ANN (Artificial Neural Network) has an explanation of its own.
-An API may be explained only later, as an API.
+An API may be explained only later, as an API (Application Programming Interface).
 A bare RST, never explained, has no explanation.
 
 ```default

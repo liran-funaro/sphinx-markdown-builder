@@ -26,7 +26,7 @@ https://github.com/docutils/docutils/blob/master/docutils/docutils/writers/html5
 import dataclasses
 import posixpath
 import re
-from typing import TYPE_CHECKING, Callable, Dict, List, Optional, Type, Union
+from typing import TYPE_CHECKING, Callable, Dict, List, Optional, Set, Type, Union
 
 from docutils import languages, nodes
 from sphinx.config import Config
@@ -160,6 +160,8 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         self._abbreviations: Dict[str, str] = {}
         # Footnote numbers, by abbreviation text: only abbreviations written with a footnote marker get one.
         self._abbreviation_labels: Dict[str, int] = {}
+        # Abbreviations already written with their explanation (inline or as a footnote); later uses are repeats.
+        self._explained_abbreviations: Set[str] = set()
 
         # A stack of nested contexts. Output goes to the last one, which renders into its parent when popped.
         self._ctx_queue: List[contexts.Base] = [contexts.Base()]
@@ -412,8 +414,9 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
           if no occurrence explains it.
 
         The explanation may be given in any occurrence, and the first one wins if they differ.
-        The inline form uses the explanation known so far, so an inline first occurrence without an explanation stays
-        plain, even if a later occurrence explains it. The footnotes are written at the end, so they always have it.
+        An occurrence is the first until one is written with its explanation. The inline form uses the explanation
+        known so far, so an inline first occurrence without an explanation stays plain, and the next one that has it
+        is the first. The footnotes are written at the end, so they always have it.
         A footnote marker can't link where text isn't escaped (e.g., a code block), so the inline form is used there.
         Signatures keep their abbreviations (e.g., the keyword-only `*`) as plain text.
         """
@@ -421,16 +424,18 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
             return
 
         text = node.astext()
-        repeated = text in self._abbreviations
         if not self._abbreviations.get(text):
             self._abbreviations[text] = node.get("explanation", "")
+        repeated = text in self._explained_abbreviations
         form = self.config.markdown_abbreviation_repeat if repeated else self.config.markdown_abbreviation_first
         if form == "footnote" and self.status.escape_text:
             label = self._abbreviation_labels.setdefault(text, len(self._abbreviation_labels) + 1)
             self.add(f"[^{ABBREVIATION_LABEL_PREFIX}{label}]")
+            self._explained_abbreviations.add(text)
         elif form != "plain" and self._abbreviations[text]:
             explanation = f" ({self._abbreviations[text]})"
             self.add(escape.markdown_chars(explanation) if self.status.escape_text else explanation)
+            self._explained_abbreviations.add(text)
 
     def visit_Text(self, node):  # pylint: disable=invalid-name
         text = node.astext().replace("\r", "")
