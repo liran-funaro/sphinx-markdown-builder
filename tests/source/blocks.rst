@@ -117,6 +117,31 @@ reStructuredText would start a list at these markers, but not on the continuatio
 - 5 degrees overnight, a mid-line - stays.
 
 
+Abbreviations
+-------------
+
+.. contents:: A table of contents links to a heading with its plain abbreviation
+   :local:
+
+A sentence with an :abbr:`LLM (Large Language Model)` in the middle.
+Repeating an :abbr:`LLM` doesn't repeat its explanation, and neither does a third :abbr:`LLM`,
+while an :abbr:`ANN (Artificial Neural Network)` has an explanation of its own.
+An :abbr:`API` may be explained only later, as an :abbr:`API (Application Programming Interface)`.
+A bare :abbr:`RST`, never explained, has no explanation.
+
+.. parsed-literal::
+
+   A code block can't link to a footnote: :abbr:`LLM`, :abbr:`CPU (Central Processing Unit)` and :abbr:`RST`.
+
+A wrapped :abbr:`US
+GDP (United States gross domestic product)` is the same abbreviation as a :abbr:`US GDP`.
+
+A heading keeps the :abbr:`TOC (table of contents)` plain
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+So a link to `A heading keeps the TOC plain`_ finds it, and this :abbr:`TOC` is the first to be explained.
+
+
 Raw blocks
 ----------
 

@@ -26,7 +26,7 @@ https://github.com/docutils/docutils/blob/master/docutils/docutils/writers/html5
 import dataclasses
 import posixpath
 import re
-from typing import TYPE_CHECKING, Callable, Dict, List, Optional, Type, Union
+from typing import TYPE_CHECKING, Callable, Dict, List, Optional, Set, Type, Union
 
 from docutils import languages, nodes
 from sphinx.config import Config
@@ -43,6 +43,9 @@ VISIT_DEPART_PATTERN = re.compile("(visit|depart)_(.+)")
 SKIP = contexts.UniqueString("skip")
 
 DOC_INFO_FIELDS = "author", "contact", "copyright", "date", "organization", "revision", "status", "version"
+
+# Abbreviation footnote labels get this prefix, to keep them distinct from any other footnote.
+ABBREVIATION_LABEL_PREFIX = "abbr-"
 
 # Defines context items, boxes, aliases of other elements, skip, or None (keep processing sub-tree).
 PredefinedAction = Union[contexts.PushContext, contexts.PushBox, contexts.Alias, contexts.UniqueString, None]
@@ -153,6 +156,12 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         self.language = languages.get_language(self.settings.language_code, document.reporter)
         # Warn only once per writer about unsupported elements
         self._warned = set()
+        # Abbreviation explanations, by abbreviation text: the first non-empty explanation in the document.
+        self._abbreviations: Dict[str, str] = {}
+        # Footnote numbers, by abbreviation text: only abbreviations written with a footnote marker get one.
+        self._abbreviation_labels: Dict[str, int] = {}
+        # Abbreviations already written with their explanation (inline or as a footnote); later uses are repeats.
+        self._explained_abbreviations: Set[str] = set()
 
         # A stack of nested contexts. Output goes to the last one, which renders into its parent when popped.
         self._ctx_queue: List[contexts.Base] = [contexts.Base()]
@@ -345,6 +354,13 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
             metadata = yaml.safe_dump(self._doc_info, allow_unicode=True, sort_keys=False)
             ctx.add(f"---\n{metadata}---", suffix_eol=2)
         ctx.add(self._ctx_queue[0].make().strip(), prefix_eol=2, suffix_eol=1)
+        abbreviation_footnotes = "\n".join(
+            f"[^{ABBREVIATION_LABEL_PREFIX}{index}]: "
+            f"**{escape.markdown_chars(text)}**: "
+            f"{escape.markdown_chars(self._abbreviations[text] or 'no explanation found in document')}"
+            for text, index in self._abbreviation_labels.items()
+        )
+        ctx.add(abbreviation_footnotes, prefix_eol=2, suffix_eol=1)
         ctx.force_eol(1)
         return ctx.make()
 
@@ -383,6 +399,47 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
     def visit_caption(self, node):
         """Figure caption."""
         self._push_context(contexts.Wrapped("*", params=contexts.BaseParams(2, 2)))
+
+    def depart_abbreviation(self, node):
+        """Abbreviation role, e.g., :abbr:`LLM (Large Language Model)`.
+
+        Markdown has no equivalent of the HTML `title` attribute, so the explanation is written in one of these forms:
+        `markdown_abbreviation_first` sets the form of the first occurrence in the document,
+        and `markdown_abbreviation_repeat` the form of the later ones.
+
+        - plain: `LLM`
+        - inline: `LLM (Large Language Model)`, or `LLM` while no explanation is known yet.
+        - footnote: `LLM[^abbr-1]`, with `[^abbr-1]: **LLM**: Large Language Model` at the end of the document.
+          All the occurrences of an abbreviation share one footnote, which reads "no explanation found in document"
+          if no occurrence explains it.
+
+        The explanation may be given in any occurrence, and the first one wins if they differ.
+        An occurrence is the first until one is written with its explanation. The inline form uses the explanation
+        known so far, so an inline first occurrence without an explanation stays plain, and the next one that has it
+        is the first. The footnotes are written at the end, so they always have it.
+        A footnote marker can't link where text isn't escaped (e.g., a code block), so the inline form is used there.
+        Signatures (e.g., the keyword-only `*`), headings and link text keep their abbreviations as plain text:
+        an explanation in a heading would change the anchor that Markdown derives from its text, so links to the section
+        would break, and a footnote marker inside link text breaks the link. A link to a heading (e.g., a toctree
+        entry) then shows the heading's text. Their explanation is still kept for the later occurrences.
+        """
+        # A wrapped role keeps the source line break (`US` newline `GDP`), so whitespace is normalized for the lookup.
+        text = " ".join(node.astext().split())
+        if not self._abbreviations.get(text):
+            self._abbreviations[text] = " ".join(node.get("explanation", "").split())
+        if self.status.plain_abbreviations:
+            return
+
+        repeated = text in self._explained_abbreviations
+        form = self.config.markdown_abbreviation_repeat if repeated else self.config.markdown_abbreviation_first
+        if form == "footnote" and self.status.escape_text:
+            label = self._abbreviation_labels.setdefault(text, len(self._abbreviation_labels) + 1)
+            self.add(f"[^{ABBREVIATION_LABEL_PREFIX}{label}]")
+            self._explained_abbreviations.add(text)
+        elif form != "plain" and self._abbreviations[text]:
+            explanation = f" ({self._abbreviations[text]})"
+            self.add(escape.markdown_chars(explanation) if self.status.escape_text else explanation)
+            self._explained_abbreviations.add(text)
 
     def visit_Text(self, node):  # pylint: disable=invalid-name
         text = node.astext().replace("\r", "")
@@ -535,11 +592,13 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         self._push_status(section_level=self.status.section_level + 1)
 
     @pushing_context
+    @pushing_status
     def visit_title(self, node):
         if isinstance(self.ctx, contexts.Table):
             level = 4
         else:
             level = self.status.section_level
+        self._push_status(plain_abbreviations=True)
         self._push_context(contexts.Title(level))
 
     @pushing_context
@@ -549,12 +608,14 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         Docutils does not promote subtitles, so this might never be called.
         However, we keep it here in case some future version will change this behaviour.
         """
-        self._push_status(section_level=self.status.section_level + 1)
+        self._push_status(section_level=self.status.section_level + 1, plain_abbreviations=True)
         self._push_context(contexts.Title(self.status.section_level))
 
     @pushing_context
+    @pushing_status
     def visit_rubric(self, node):
         """Sphinx Rubric, a heading without relation to the document sectioning"""
+        self._push_status(plain_abbreviations=True)
         self._push_context(contexts.Title(3))
 
     def visit_transition(self, node):
@@ -564,7 +625,9 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         raise nodes.SkipNode
 
     @pushing_context
+    @pushing_status
     def visit_reference(self, node: nodes.reference):
+        self._push_status(plain_abbreviations=True)
         ref_id: str | None = node.get("refid")
         ref_uri: str = node.get("refuri", "")
         is_internal = bool(node.get("internal", self.status.default_ref_internal))
@@ -595,7 +658,9 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         return posixpath.join(self.config.markdown_http_base, url.lstrip("/"))
 
     @pushing_context
+    @pushing_status
     def visit_download_reference(self, node):
+        self._push_status(plain_abbreviations=True)
         # Sphinx sets `refuri` for external targets; preserve those URLs verbatim.
         if "refuri" in node:
             target = node["refuri"]
@@ -697,8 +762,10 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         self._push_status(desc_type=node.attributes.get("desctype", ""))
 
     @pushing_context
+    @pushing_status
     def visit_desc_signature(self, node):
         """the main signature of class/method"""
+        self._push_status(plain_abbreviations=True)
 
         # Insert anchors if enabled by the config
         if self.config.markdown_anchor_signatures:

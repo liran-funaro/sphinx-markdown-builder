@@ -107,6 +107,12 @@ Inline code right next to inline code: `a` `b`.
 > 
 > Sidebar body.
 
+A sentence with an LLM (Large Language Model) in the middle.
+Repeating an LLM doesn’t repeat its explanation,
+while an ANN (Artificial Neural Network) has an explanation of its own.
+An API may be explained only later, as an API (Application Programming Interface).
+A bare RST, never explained, has no explanation.
+
 Italics are rarely used. Text surrounded by single asterisks is rendered in
 *italics*.
 
