@@ -128,6 +128,14 @@ A sentence with an LLM[^abbr-1] in the middle. Repeating an LLM[^abbr-1] doesnâ€
 A code block can't link to a footnote: LLM (Large Language Model), CPU (Central Processing Unit) and RST.
 ```
 
+A wrapped US GDP[^abbr-5] is the same abbreviation as a US GDP[^abbr-5].
+
+<a id="a-heading-keeps-the-toc-plain"></a>
+
+### A heading keeps the TOC plain
+
+So a link to [A heading keeps the TOC plain](#a-heading-keeps-the-toc-plain) finds it, and this TOC[^abbr-6] is the first to be explained.
+
 <a id="raw-blocks"></a>
 
 ## Raw blocks
@@ -345,3 +353,5 @@ A link to [the citation alias](#the-citation-alias), a target right before the c
 [^abbr-2]: **ANN**: Artificial Neural Network
 [^abbr-3]: **API**: Application Programming Interface
 [^abbr-4]: **RST**: no explanation found in document
+[^abbr-5]: **US GDP**: United States gross domestic product
+[^abbr-6]: **TOC**: table of contents

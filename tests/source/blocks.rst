@@ -130,6 +130,14 @@ A bare :abbr:`RST`, never explained, has no explanation.
 
    A code block can't link to a footnote: :abbr:`LLM`, :abbr:`CPU (Central Processing Unit)` and :abbr:`RST`.
 
+A wrapped :abbr:`US
+GDP (United States gross domestic product)` is the same abbreviation as a :abbr:`US GDP`.
+
+A heading keeps the :abbr:`TOC (table of contents)` plain
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+So a link to `A heading keeps the TOC plain`_ finds it, and this :abbr:`TOC` is the first to be explained.
+
 
 Raw blocks
 ----------

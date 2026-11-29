@@ -69,7 +69,7 @@ class Status:
     section_level: int = 0  # Current section heading level
     list_marker: Optional[ListMarker] = None  # Current list marker
     desc_type: Optional[str] = None  # Current descriptor type
-    in_signature: bool = False  # Whether inside a descriptor signature
+    plain_abbreviations: bool = False  # Abbreviations are written without explanation (signatures, headings)
     default_ref_internal: bool = False  # Current default for internal reference
 
 

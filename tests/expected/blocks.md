@@ -120,6 +120,13 @@ A bare RST, never explained, has no explanation.
 A code block can't link to a footnote: LLM, CPU (Central Processing Unit) and RST.
 ```
 
+A wrapped US
+GDP (United States gross domestic product) is the same abbreviation as a US GDP.
+
+### A heading keeps the TOC plain
+
+So a link to [A heading keeps the TOC plain](#a-heading-keeps-the-toc-plain) finds it, and this TOC (table of contents) is the first to be explained.
+
 ## Raw blocks
 
 Before the raw blocks, with inline <b>*bold*</b> HTML.

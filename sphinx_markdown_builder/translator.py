@@ -418,14 +418,17 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         known so far, so an inline first occurrence without an explanation stays plain, and the next one that has it
         is the first. The footnotes are written at the end, so they always have it.
         A footnote marker can't link where text isn't escaped (e.g., a code block), so the inline form is used there.
-        Signatures keep their abbreviations (e.g., the keyword-only `*`) as plain text.
+        Signatures (e.g., the keyword-only `*`) and headings keep their abbreviations as plain text: an explanation in a
+        heading would change the anchor that Markdown derives from its text, so links to the section would break.
+        Their explanation is still kept for the later occurrences.
         """
-        if self.status.in_signature:
+        # A wrapped role keeps the source line break (`US` newline `GDP`), so whitespace is normalized for the lookup.
+        text = " ".join(node.astext().split())
+        if not self._abbreviations.get(text):
+            self._abbreviations[text] = " ".join(node.get("explanation", "").split())
+        if self.status.plain_abbreviations:
             return
 
-        text = node.astext()
-        if not self._abbreviations.get(text):
-            self._abbreviations[text] = node.get("explanation", "")
         repeated = text in self._explained_abbreviations
         form = self.config.markdown_abbreviation_repeat if repeated else self.config.markdown_abbreviation_first
         if form == "footnote" and self.status.escape_text:
@@ -588,11 +591,13 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         self._push_status(section_level=self.status.section_level + 1)
 
     @pushing_context
+    @pushing_status
     def visit_title(self, node):
         if isinstance(self.ctx, contexts.Table):
             level = 4
         else:
             level = self.status.section_level
+        self._push_status(plain_abbreviations=True)
         self._push_context(contexts.Title(level))
 
     @pushing_context
@@ -602,12 +607,14 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         Docutils does not promote subtitles, so this might never be called.
         However, we keep it here in case some future version will change this behaviour.
         """
-        self._push_status(section_level=self.status.section_level + 1)
+        self._push_status(section_level=self.status.section_level + 1, plain_abbreviations=True)
         self._push_context(contexts.Title(self.status.section_level))
 
     @pushing_context
+    @pushing_status
     def visit_rubric(self, node):
         """Sphinx Rubric, a heading without relation to the document sectioning"""
+        self._push_status(plain_abbreviations=True)
         self._push_context(contexts.Title(3))
 
     def visit_transition(self, node):
@@ -753,7 +760,7 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
     @pushing_status
     def visit_desc_signature(self, node):
         """the main signature of class/method"""
-        self._push_status(in_signature=True)
+        self._push_status(plain_abbreviations=True)
 
         # Insert anchors if enabled by the config
         if self.config.markdown_anchor_signatures:
