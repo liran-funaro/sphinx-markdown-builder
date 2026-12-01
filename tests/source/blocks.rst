@@ -83,12 +83,13 @@ Inline: ``a`b`` and ```x```.
    x = 1
    ```
 
-A parsed literal block keeps only the text of its inline markup:
+A parsed literal block renders its inline markup as plain text, where inline code still reads as code:
 
 .. parsed-literal::
 
    a **bold** and ``lit`` and *em* and `Same-page references`_ and :doc:`glossaries` x_y*z
    H\ :sub:`2`\ O, :math:`x^2`, [#target-note]_, [CIT2002]_ and an _`inline target`
+   in\ *word*\ emphasis and ``a``\ ``b``
 
 
 ==========

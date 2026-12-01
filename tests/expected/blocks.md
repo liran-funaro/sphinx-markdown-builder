@@ -80,11 +80,12 @@ x = 1
 ```
 ````
 
-A parsed literal block keeps only the text of its inline markup:
+A parsed literal block renders its inline markup as plain text, where inline code still reads as code:
 
 ```default
-a bold and lit and em and Same-page references and Glossary test for multiple glossaries x_y*z
+a bold and `lit` and em and Same-page references and Glossary test for multiple glossaries x_y*z
 H2O, x^2, 1, [CIT2002] and an inline target
+inwordemphasis and `a` `b`
 ```
 
 # Line Block

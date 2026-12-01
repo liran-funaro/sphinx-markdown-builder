@@ -191,15 +191,12 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         raise UnknownVisit
 
     def _push_context(self, ctx: contexts.Base):
-        if self.status.plain_text:
-            # A code block can't hold Markdown: an inline node inside it (emphasis, inline code, a link, ...)
-            # keeps only its text, so its own context is replaced by a plain one.
-            self._ctx_queue.append(contexts.Base())
-            return
         key = ctx.nesting_key
         if key is not None and any(outer.nesting_key == key for outer in self._ctx_queue):
             # It doesn't nest (see `contexts.Base.nesting_key`), so its content joins the open context.
             ctx = contexts.Base()
+        # Where Markdown doesn't render (e.g., in a code block), the context renders as plain text (see `make_plain`).
+        ctx.plain_text = self.status.plain_text
         self._ctx_queue.append(ctx)
 
     def _pop_context(self, _node=None, count=1):
@@ -208,7 +205,10 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
                 break
 
             last_ctx = self._ctx_queue.pop()
-            self.ctx.add(last_ctx.make(), last_ctx.params)
+            if last_ctx.plain_text:
+                self.ctx.add(last_ctx.make_plain(), last_ctx.plain_params)
+            else:
+                self.ctx.add(last_ctx.make(), last_ctx.params)
 
     @property
     def status(self) -> contexts.Status:
@@ -514,7 +514,7 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         # Sphinx sets `language` on every literal_block (the `Code` directive and `HighlightLanguageTransform`).
         # docutils and Sphinx < 2 kept it in `classes` (["code", <lang>]), which no supported Sphinx produces.
         self._push_context(contexts.CodeBlock(node.get("language", "")))
-        # A code block can't hold Markdown: the inline nodes of a parsed-literal keep only their text.
+        # A code block can't hold Markdown: the inline nodes of a parsed-literal render as plain text.
         self._push_status(escape_text=False, preserve_line_breaks=True, plain_text=True)
 
     @pushing_context
