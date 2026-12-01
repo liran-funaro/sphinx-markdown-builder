@@ -70,6 +70,7 @@ class Status:
     list_marker: Optional[ListMarker] = None  # Current list marker
     desc_type: Optional[str] = None  # Current descriptor type
     default_ref_internal: bool = False  # Current default for internal reference
+    plain_text: bool = False  # Whether contexts render without Markdown, e.g., in a code block (see `Base.make_plain`)
 
 
 class Base:
@@ -80,6 +81,8 @@ class Base:
         self.suffix_eol: int = 0
         self.suffix_chars: str = ""
         self.suffix_mark: str = ""
+        # Whether it renders where Markdown doesn't (e.g., in a code block), with `make_plain()` instead of `make()`.
+        self.plain_text: bool = False
 
     @property
     def nesting_key(self) -> Optional[Tuple[str, ...]]:
@@ -195,6 +198,21 @@ class Base:
         """Generate the context's content"""
         return "".join(self.content)
 
+    def make_plain(self) -> str:
+        """
+        Generate the context's content where Markdown doesn't render (e.g., in a code block).
+        By default, the markup is left out (e.g., emphasis keeps only its text). A context with a plain-text form that
+        reads correctly (e.g., inline code) overrides this, and `plain_params` with it.
+        """
+        return Base.make(self)
+
+    @property
+    def plain_params(self) -> BaseParams:
+        """The spacing of `make_plain()`: the line breaks, without the spaces and marks that only the markup needs"""
+        return BaseParams(
+            self.params.prefix_eol, self.params.suffix_eol, include_empty_values=self.params.include_empty_values
+        )
+
 
 def is_content_start(value: str) -> bool:
     return isinstance(value, UniqueString) and value is CONTENT_START
@@ -261,8 +279,10 @@ class InlineCode(Base):
     """Inline code, e.g., `x`"""
 
     # Another inline code right next to it would merge their fences, e.g., `a` and `b` would read as `a``b`.
-    def __init__(self, params=BaseParams(prefix_chars="`", suffix_chars="`")):
+    def __init__(self, is_xref=False, params=BaseParams(prefix_chars="`", suffix_chars="`")):
         super().__init__(params)
+        # A cross-reference's code style (e.g., `:py:func:`) is how a link looks, not code the author wrote.
+        self.is_xref = is_xref
 
     def make(self):
         code = super().make()
@@ -275,6 +295,15 @@ class InlineCode(Base):
             code = f" {code} "
 
         return f"{fence}{code}{fence}"
+
+    def make_plain(self):
+        # Backticks read as inline code in plain text too, so they keep their spacing from a touching inline code.
+        # A cross-reference keeps only its text, like the link around it.
+        return super().make_plain() if self.is_xref else self.make()
+
+    @property
+    def plain_params(self):
+        return super().plain_params if self.is_xref else self.params
 
 
 def code_fence(code: str, min_length: int) -> str:
