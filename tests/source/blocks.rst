@@ -89,7 +89,7 @@ A parsed literal block renders its inline markup as plain text, where inline cod
 
    a **bold** and ``lit`` and *em* and `Same-page references`_ and :doc:`glossaries` x_y*z
    H\ :sub:`2`\ O, :math:`x^2`, [#target-note]_, [CIT2002]_ and an _`inline target`
-   in\ *word*\ emphasis and ``a``\ ``b``
+   in\ *word*\ emphasis and ``a``\ ``b``, but a cross-reference is a link: :py:func:`print`
 
 
 ==========

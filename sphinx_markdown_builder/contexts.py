@@ -279,8 +279,10 @@ class InlineCode(Base):
     """Inline code, e.g., `x`"""
 
     # Another inline code right next to it would merge their fences, e.g., `a` and `b` would read as `a``b`.
-    def __init__(self, params=BaseParams(prefix_chars="`", suffix_chars="`")):
+    def __init__(self, is_xref=False, params=BaseParams(prefix_chars="`", suffix_chars="`")):
         super().__init__(params)
+        # A cross-reference's code style (e.g., `:py:func:`) is how a link looks, not code the author wrote.
+        self.is_xref = is_xref
 
     def make(self):
         code = super().make()
@@ -296,11 +298,12 @@ class InlineCode(Base):
 
     def make_plain(self):
         # Backticks read as inline code in plain text too, so they keep their spacing from a touching inline code.
-        return self.make()
+        # A cross-reference keeps only its text, like the link around it.
+        return super().make_plain() if self.is_xref else self.make()
 
     @property
     def plain_params(self):
-        return self.params
+        return super().plain_params if self.is_xref else self.params
 
 
 def code_fence(code: str, min_length: int) -> str:

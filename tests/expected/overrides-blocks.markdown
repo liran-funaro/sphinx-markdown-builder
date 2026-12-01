@@ -94,7 +94,7 @@ A parsed literal block renders its inline markup as plain text, where inline cod
 ```default
 a bold and `lit` and em and Same-page references and Glossary test for multiple glossaries x_y*z
 H2O, x^2, 1, [CIT2002] and an inline target
-inwordemphasis and `a` `b`
+inwordemphasis and `a` `b`, but a cross-reference is a link: print()
 ```
 
 <a id="line-block"></a>

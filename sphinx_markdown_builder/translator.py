@@ -506,7 +506,8 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
     @pushing_status
     def visit_literal(self, node):
         self._push_status(escape_text=False)
-        self._push_context(contexts.InlineCode())
+        # A cross-reference role (e.g., `:py:func:`) renders its target as a `literal` with the `xref` class.
+        self._push_context(contexts.InlineCode(is_xref="xref" in node.get("classes", ())))
 
     @pushing_context
     @pushing_status
