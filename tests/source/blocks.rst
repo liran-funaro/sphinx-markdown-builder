@@ -281,11 +281,20 @@ See `Same-page references`_.
 Targets
 -------
 
-A footnote [#target-note]_, and links to `the footnote alias`_ and `the paragraph alias`_.
+A footnote [#target-note]_, a footnote with a code block [#code-note]_, and links to `the footnote alias`_ and `the paragraph alias`_.
 
 .. _the footnote alias:
 
 .. [#target-note] A footnote with a target right before it, which keeps its own id.
+
+.. [#code-note] A footnote with a code block:
+
+   .. code-block:: python
+
+      x = 1
+      y = 2
+
+   And a paragraph after it.
 
 .. _the paragraph alias:
 

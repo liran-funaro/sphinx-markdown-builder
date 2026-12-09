@@ -511,9 +511,9 @@ class Title(NoLineBreak):
         return "#" * self.level
 
 
-class FootNote(NoLineBreak):
+class FootNote(Base):
     def __init__(self, ids, names, params=BaseParams(1, 1)):
-        super().__init__(" ", params)
+        super().__init__(params)
         self.ids = ids
         self.names = names
         self.label_body = Base()
@@ -532,7 +532,9 @@ class FootNote(NoLineBreak):
         self.is_label = False
 
     def make(self):
-        content = super().make()
+        # Like a list item: the first block continues the marker's line and the others, e.g., a code block, are indented
+        # under it, so they keep their line breaks.
+        content = textwrap.indent(super().make().strip(), "  ").removeprefix("  ")
         label = self.label_body.make() or self.names
         return f"* <a id='{self.ids}'>**[{label}]**</a> {content}"
 

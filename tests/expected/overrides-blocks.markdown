@@ -305,10 +305,18 @@ See [Same-page references](#same-page-references).
 
 ## Targets
 
-A footnote <sup>[1](#target-note)</sup>, and links to [the footnote alias](#the-footnote-alias) and [the paragraph alias](#the-paragraph-alias).
+A footnote <sup>[1](#target-note)</sup>, a footnote with a code block <sup>[2](#code-note)</sup>, and links to [the footnote alias](#the-footnote-alias) and [the paragraph alias](#the-paragraph-alias).
 
 <a id="the-footnote-alias"></a>
 * <a id='target-note'>**[1]**</a> A footnote with a target right before it, which keeps its own id.
+* <a id='code-note'>**[2]**</a> A footnote with a code block:
+
+  ```python
+  x = 1
+  y = 2
+  ```
+
+  And a paragraph after it.
 
 <a id="the-paragraph-alias"></a>
 
