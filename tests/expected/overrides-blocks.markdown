@@ -305,10 +305,25 @@ See [Same-page references](#same-page-references).
 
 ## Targets
 
-A footnote <sup>[1](#target-note)</sup>, and links to [the footnote alias](#the-footnote-alias) and [the paragraph alias](#the-paragraph-alias).
+A footnote <sup>[1](#target-note)</sup>, a footnote with a code block <sup>[2](#code-note)</sup>, a footnote that starts with a code block <sup>[3](#code-first-note)</sup>, and links to [the footnote alias](#the-footnote-alias) and [the paragraph alias](#the-paragraph-alias).
 
 <a id="the-footnote-alias"></a>
 * <a id='target-note'>**[1]**</a> A footnote with a target right before it, which keeps its own id.
+* <a id='code-note'>**[2]**</a> A footnote with a code block:
+
+  ```python
+  x = 1
+  y = 2
+  ```
+
+  And a paragraph after it.
+* <a id='code-first-note'>**[3]**</a>
+
+  ```python
+  z = 3
+  ```
+
+  And a paragraph after it.
 
 <a id="the-paragraph-alias"></a>
 
@@ -318,7 +333,7 @@ A paragraph with a target right before it, which moves its id onto the paragraph
 
 ## Citations
 
-A citation reference <sup>[CIT2002](#cit2002)</sup> on the same page.
+A citation reference <sup>[CIT2002](#cit2002)</sup> on the same page, and one to a citation with two paragraphs <sup>[CIT2003](#cit2003)</sup>.
 
 An external link to [the same anchor](https://example.org/#cit2002) is not a citation.
 
@@ -330,3 +345,6 @@ A link to [the citation alias](#the-citation-alias), a target right before the c
 
 <a id="the-citation-alias"></a>
 * <a id='cit2002'>**[CIT2002]**</a> A citation definition.
+* <a id='cit2003'>**[CIT2003]**</a> A citation with a first paragraph.
+
+  And a second paragraph.

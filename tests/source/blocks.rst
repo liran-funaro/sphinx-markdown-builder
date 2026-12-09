@@ -281,11 +281,28 @@ See `Same-page references`_.
 Targets
 -------
 
-A footnote [#target-note]_, and links to `the footnote alias`_ and `the paragraph alias`_.
+A footnote [#target-note]_, a footnote with a code block [#code-note]_, a footnote that starts with a code block [#code-first-note]_, and links to `the footnote alias`_ and `the paragraph alias`_.
 
 .. _the footnote alias:
 
 .. [#target-note] A footnote with a target right before it, which keeps its own id.
+
+.. [#code-note] A footnote with a code block:
+
+   .. code-block:: python
+
+      x = 1
+      y = 2
+
+   And a paragraph after it.
+
+.. [#code-first-note]
+
+   .. code-block:: python
+
+      z = 3
+
+   And a paragraph after it.
 
 .. _the paragraph alias:
 
@@ -294,7 +311,7 @@ A paragraph with a target right before it, which moves its id onto the paragraph
 Citations
 ---------
 
-A citation reference [CIT2002]_ on the same page.
+A citation reference [CIT2002]_ on the same page, and one to a citation with two paragraphs [CIT2003]_.
 
 An external link to `the same anchor <https://example.org/#cit2002>`_ is not a citation.
 
@@ -307,3 +324,7 @@ A link to `the citation alias`_, a target right before the citation, which keeps
 .. _the citation alias:
 
 .. [CIT2002] A citation definition.
+
+.. [CIT2003] A citation with a first paragraph.
+
+   And a second paragraph.
