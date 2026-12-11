@@ -1,0 +1,15 @@
+# Groups the PRs in the generated release notes (release-pr.yaml) by label.
+changelog:
+  exclude:
+    labels: [ duplicate, invalid, question, wontfix ]
+  categories:
+    - title: Features
+      labels: [ enhancement ]
+    - title: Fixes
+      labels: [ bug ]
+    - title: Documentation
+      labels: [ documentation ]
+    - title: Maintenance
+      labels: [ code cleanup, agents, CI, tests ]
+    - title: Other changes
+      labels: [ "*" ]
