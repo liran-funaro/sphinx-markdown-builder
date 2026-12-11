@@ -1,0 +1,111 @@
+name: Release PR
+
+# On the first Monday of the month, opens a PR that bumps the version and adds the release notes to CHANGELOG.md.
+# Merging it starts the release workflow (release.yaml).
+
+on:
+  schedule:
+    # Cron can't express "first Monday" (a day-of-month and a weekday match either), so it runs every Monday
+    # and the job skips the other Mondays.
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      part:
+        description: "Version part to bump (auto: minor if a PR is [BREAKING], otherwise patch)"
+        type: choice
+        options: [ auto, patch, minor, major ]
+        default: auto
+
+permissions:
+  contents: read
+
+jobs:
+  release-pr:
+    if: github.repository == 'liran-funaro/sphinx-markdown-builder'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Each token is given only to the step that needs it, so the tools installed from PyPI never see one.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check for changes since the last release
+        id: changes
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%-d)" -gt 7 ]; then
+            echo "Not the first Monday of the month."
+            exit 0
+          fi
+          last=$(git describe --tags --abbrev=0)
+          if [ -z "$(git log --oneline "$last..HEAD")" ]; then
+            echo "Nothing changed since $last."
+            exit 0
+          fi
+          echo "last=$last" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.changes.outputs.last
+        with:
+          python-version: "3.14"
+
+      - name: Bump the version
+        if: steps.changes.outputs.last
+        env:
+          LAST: ${{ steps.changes.outputs.last }}
+          PART: ${{ inputs.part || 'auto' }}
+        run: |
+          if [ "$PART" = auto ]; then
+            # A squash-merged PR's commit subject is its title.
+            # ponytail: before 1.0, a breaking change bumps the minor part; make it major after 1.0.
+            if git log --format=%s "$LAST..HEAD" | grep -q '^\[BREAKING\]'; then
+              PART=minor
+            else
+              PART=patch
+            fi
+          fi
+          pip install bumpver==2026.1132
+          bumpver update "--$PART" --no-commit
+          sed -n 's/^current_version = "\(.*\)"/version=\1/p' pyproject.toml >> "$GITHUB_ENV"
+
+      - name: Add the release notes to CHANGELOG.md
+        if: steps.changes.outputs.last
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAST: ${{ steps.changes.outputs.last }}
+        run: |
+          # GitHub's generated notes, grouped by .github/release.yml. Their headings move one level down,
+          # under the version's heading.
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$version" \
+            -f target_commitish="$GITHUB_SHA" -f previous_tag_name="$LAST" --jq .body \
+            | sed -E 's/^(#+) /#\1 /' > "$RUNNER_TEMP/notes.md"
+          # Keeps the "# Changelog" title and its blank line on top, then the new section, then the older ones.
+          { sed -n '1,2p' CHANGELOG.md; printf '## %s - %s\n\n' "$version" "$(date -u +%F)"
+            cat "$RUNNER_TEMP/notes.md"; echo; sed '1,2d' CHANGELOG.md; } > "$RUNNER_TEMP/CHANGELOG.md"
+          mv "$RUNNER_TEMP/CHANGELOG.md" CHANGELOG.md
+
+      - name: Open or update the release PR
+        if: steps.changes.outputs.last
+        env:
+          # A PR opened with GITHUB_TOKEN doesn't start CI, so the required checks never report.
+          # RELEASE_PR_TOKEN is a fine-grained token with contents and pull-requests write access to this repo.
+          GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
+        run: |
+          {
+            printf '#### Type of change\n\n- Release\n\n#### Description\n\n'
+            printf 'Release %s. Edit the notes in `CHANGELOG.md` before merging; merging publishes the release.\n\n' "$version"
+            cat "$RUNNER_TEMP/notes.md"
+          } > "$RUNNER_TEMP/body.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C release
+          git commit -s -a -m "Release $version"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" release
+          if gh pr view release --json state --jq .state | grep -q OPEN; then
+            gh pr edit release --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head release --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
+          fi
