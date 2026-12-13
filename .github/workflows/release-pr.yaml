@@ -19,6 +19,11 @@ on:
 permissions:
   contents: read
 
+# A queued run waits for the running one, so it sees the PR that run opened.
+concurrency:
+  group: release-pr
+  cancel-in-progress: false
+
 defaults:
   run:
     # Adds pipefail to the default `bash -e`, so a failed command in a pipe fails the step.
@@ -73,7 +78,8 @@ jobs:
           if [ "$PART" = auto ]; then
             # A squash-merged PR's commit subject is its title.
             # ponytail: before 1.0, a breaking change bumps the minor part; make it major after 1.0.
-            if git log --format=%s "$LAST..HEAD" | grep -q '^\[BREAKING\]'; then
+            # Not `grep -q`: it exits on the first match, and with pipefail git's SIGPIPE would fail the test.
+            if git log --format=%s "$LAST..HEAD" | grep '^\[BREAKING\]' > /dev/null; then
               PART=minor
             else
               PART=patch
