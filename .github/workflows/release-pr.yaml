@@ -19,6 +19,11 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    # Adds pipefail to the default `bash -e`, so a failed command in a pipe fails the step.
+    shell: bash
+
 jobs:
   release-pr:
     if: github.repository == 'liran-funaro/sphinx-markdown-builder'
@@ -35,9 +40,16 @@ jobs:
 
       - name: Check for changes since the last release
         id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%-d)" -gt 7 ]; then
             echo "Not the first Monday of the month."
+            exit 0
+          fi
+          # Regenerating would overwrite the notes edited in the open PR. To regenerate, close it and run again.
+          if [ "$(gh pr list --head release --state open --json number --jq length)" != 0 ]; then
+            echo "A release PR is already open."
             exit 0
           fi
           last=$(git describe --tags --abbrev=0)
@@ -87,7 +99,7 @@ jobs:
             cat "$RUNNER_TEMP/notes.md"; echo; sed '1,2d' CHANGELOG.md; } > "$RUNNER_TEMP/CHANGELOG.md"
           mv "$RUNNER_TEMP/CHANGELOG.md" CHANGELOG.md
 
-      - name: Open or update the release PR
+      - name: Open the release PR
         if: steps.changes.outputs.last
         env:
           # A PR opened with GITHUB_TOKEN doesn't start CI, so the required checks never report.
@@ -103,9 +115,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C release
           git commit -s -a -m "Release $version"
+          # The branch is left from the previous release, so it is replaced.
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" release
-          if gh pr view release --json state --jq .state | grep -q OPEN; then
-            gh pr edit release --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
-          else
-            gh pr create --base main --head release --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
-          fi
+          gh pr create --base main --head release --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
