@@ -1,0 +1,10 @@
+# Workflows pin actions by commit hash, so Dependabot opens the PRs that update them (and their version comments).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: [ "*" ]
