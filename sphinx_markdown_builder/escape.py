@@ -5,7 +5,7 @@ Characters that should be escaped in Markdown:
 ----------------------------------------------
 Emphasis chars: * and _
   Emphasis char prefix/postfix should have a non-space char to its right/left.
-  _ prefix/postfix must have a space char to its left/right (or beginning/end of the text).
+  _ prefix/postfix must have a space or punctuation char to its left/right (or beginning/end of the text).
   We cannot make the destination between prefix/postfix in regular expression, so we will enforce both for all.
 Quote/Title: > and #
   Should only precede by space chars in the line.
