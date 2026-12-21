@@ -118,6 +118,8 @@ Text with \[brackets\](not a link) and List\<int>.
 
 reStructuredText would start a list at these markers, but not on the continuation lines of a paragraph: 1. not a list 2) not a list + not a list - 5 degrees overnight, a mid-line - stays.
 
+An underscore after punctuation, as in api::\_impl_::x, (\_foo_) and “\_bar_”, but not in snake_case_name.
+
 <a id="raw-blocks"></a>
 
 ## Raw blocks

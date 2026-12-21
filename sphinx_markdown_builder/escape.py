@@ -46,9 +46,9 @@ Escape char: \
 
 import re
 
-# Markdown syntax anywhere in the text (`_` only at the start of a word),
+# Markdown syntax anywhere in the text (`_` only where it can open emphasis: not after a letter or digit),
 # and a heading, quote or bullet-list marker at the start of a line.
-ESCAPE_RE = re.compile(r"([\\*`\[\]<]|^[#>+-]|(?:^|(?<=\s|_))_)", re.M)
+ESCAPE_RE = re.compile(r"([\\*`\[\]<]|^[#>+-]|(?:^|(?<=\W|_))_)", re.M)
 # The `.` or `)` of an ordered-list marker at the start of a line (`1. `), but not of a number (`1.10`).
 ORDERED_LIST_RE = re.compile(r"^(\d+)([.)])(?=\s|$)", re.M)
 # A bare link destination: no spaces or angle brackets, and parentheses only in balanced pairs (one level deep).
