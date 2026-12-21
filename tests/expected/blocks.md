@@ -108,7 +108,7 @@ reStructuredText would start a list at these markers, but not on the continuatio
 \+ not a list
 \- 5 degrees overnight, a mid-line - stays.
 
-An underscore after punctuation, as in api::\_impl_::x, (\_foo_) and “\_bar_”, but not in snake_case_name.
+An underscore after punctuation, as in api::\_impl_::x, (\_foo_) and “\_bar_”, but not in snake_case_name or café_name.
 
 ## Raw blocks
 
