@@ -291,6 +291,46 @@ A footnote [#target-note]_, and links to `the footnote alias`_ and `the paragrap
 
 A paragraph with a target right before it, which moves its id onto the paragraph.
 
+Named blocks
+------------
+
+Links to `named-code`_, `named-caption`_, `named-note`_, `named-table`_, `named-list-code`_ and equation :eq:`named-equation`.
+
+.. code-block:: python
+   :name: named-code
+
+   x = 1
+
+.. code-block:: python
+   :name: named-caption
+   :caption: A code block with a caption
+
+   x = 2
+
+.. note::
+   :name: named-note
+
+   A named note.
+
+- A named block in a list:
+
+  .. code-block:: python
+     :name: named-list-code
+
+     x = 3
+
+.. table:: A named table
+   :name: named-table
+
+   = =
+   a b
+   = =
+   1 2
+   = =
+
+.. math:: a = b
+   :label: named-equation
+
 Citations
 ---------
 

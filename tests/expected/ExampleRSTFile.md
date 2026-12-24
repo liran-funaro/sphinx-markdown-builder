@@ -12,6 +12,8 @@ Explanations and more context for each type of element are provided in
 
 This file covers the following topics.
 
+<a id="table-of-content"></a>
+
 > ##### Table of content
 > 
 > * [Heading Levels](#heading-levels)

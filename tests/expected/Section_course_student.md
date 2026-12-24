@@ -16,6 +16,8 @@ The server generates a new learner engagement report every day for the
 previous day’s activity. On Mondays, an additional report is generated to
 summarize activity during the previous week (Monday through Sunday).
 
+<a id="contents"></a>
+
 > * [Understanding the Learner Engagement Report](#understanding-the-learner-engagement-report)
 >   * [Reported Problem Types](#reported-problem-types)
 >   * [Report Columns](#report-columns)

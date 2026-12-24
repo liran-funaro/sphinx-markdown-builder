@@ -314,6 +314,54 @@ A footnote <sup>[1](#target-note)</sup>, and links to [the footnote alias](#the-
 
 A paragraph with a target right before it, which moves its id onto the paragraph.
 
+<a id="named-blocks"></a>
+
+## Named blocks
+
+Links to [named-code](#named-code), [named-caption](#named-caption), [named-note](#named-note), [named-table](#named-table), [named-list-code](#named-list-code) and equation [(1)](#equation-named-equation).
+
+<a id="named-code"></a>
+
+```python
+x = 1
+```
+
+<a id="named-caption"></a>
+
+*A code block with a caption*
+
+```python
+x = 2
+```
+
+<a id="named-note"></a>
+
+> [!NOTE]
+> A named note.
+
+- A named block in a list:
+
+  <a id="named-list-code"></a>
+
+  ```python
+  x = 3
+  ```
+
+<a id="named-table"></a>
+
+#### A named table
+
+| a | b |
+| --- | --- |
+| 1 | 2 |
+
+<a id="equation-named-equation"></a>
+
+$$
+a = b
+
+$$
+
 <a id="citations"></a>
 
 ## Citations

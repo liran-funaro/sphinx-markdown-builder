@@ -97,6 +97,7 @@
   * [Sphinx Design](blocks.md#sphinx-design)
   * [Same-page references](blocks.md#same-page-references)
   * [Targets](blocks.md#targets)
+  * [Named blocks](blocks.md#named-blocks)
   * [Citations](blocks.md#citations)
 * [Test Image With Target](image-target.md)
 * [Empty package](empty.md)
