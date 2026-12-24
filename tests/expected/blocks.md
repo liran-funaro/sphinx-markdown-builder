@@ -287,6 +287,8 @@ x = 2
   ```python
   x = 3
   ```
+- A substitution definition has a name, but no anchor, so it leaves the spacing before the next list as is:
+  - A nested list with a word.
 
 <a id="named-table"></a>
 

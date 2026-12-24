@@ -319,6 +319,12 @@ Links to `named-code`_, `named-caption`_, `named-note`_, `named-table`_, `named-
 
      x = 3
 
+- A substitution definition has a name, but no anchor, so it leaves the spacing before the next list as is:
+
+  .. |named-word| replace:: word
+
+  - A nested list with a |named-word|.
+
 .. table:: A named table
    :name: named-table
 
