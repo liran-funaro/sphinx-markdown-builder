@@ -94,6 +94,18 @@ Line Block
 |
 |
 
+A line block in a list is separate from the paragraph before it, but a nested one stays with its parent's lines:
+
+* Item paragraph.
+
+  | first line
+  |   nested line
+  | last line
+
+* | Line block without a paragraph
+
+* Next item.
+
 
 Other text
 ----------
