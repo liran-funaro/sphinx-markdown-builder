@@ -431,13 +431,16 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
     ################################################################################
     # line_block
     #   line
-    #   line
+    #   line_block (optional nesting, for indented lines)
+    #     line
     #   line
     ################################################################################
 
     @pushing_context
     def visit_line_block(self, node):
-        self._push_context(contexts.Base(contexts.BaseParams(1, 1)))
+        # A paragraph in a list ends with a single EOL, so without a blank line the block would continue it.
+        prefix_eol = 1 if isinstance(node.parent, nodes.line_block) else 2
+        self._push_context(contexts.Base(contexts.BaseParams(prefix_eol, 1)))
 
     @pushing_context
     def visit_line(self, node):

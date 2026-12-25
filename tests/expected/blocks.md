@@ -90,6 +90,20 @@ more text
 <br/>
 <br/>
 
+A line block in a list is separate from the paragraph before it, but a nested one stays with its parent’s lines:
+
+* Item paragraph.
+
+  first line
+  <br/>
+  nested line
+  <br/>
+  last line
+  <br/>
+* Line block without a paragraph
+  <br/>
+* Next item.
+
 ## Other text
 
 other text
