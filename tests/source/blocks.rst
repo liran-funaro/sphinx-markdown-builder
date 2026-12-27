@@ -88,6 +88,7 @@ Mermaid Diagram
 
 .. mermaid::
    :caption: A login sequence
+   :title: Login
 
    sequenceDiagram
        User->>Server: Login

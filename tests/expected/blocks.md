@@ -83,6 +83,9 @@ x = 1
 ## Mermaid Diagram
 
 ```mermaid
+---
+title: Login
+---
 sequenceDiagram
     User->>Server: Login
     Server-->>User: OK
