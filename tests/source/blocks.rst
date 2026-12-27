@@ -100,6 +100,24 @@ Other text
 
 other text
 
+A list in columns:
+
+.. hlist::
+   :columns: 2
+
+   * A
+   * B
+   * C
+
+| A line block after the list is not part of its last item.
+
+Acknowledgements:
+
+.. acks::
+
+   * Alice
+   * Bob
+
 
 Text that looks like Markdown
 -----------------------------

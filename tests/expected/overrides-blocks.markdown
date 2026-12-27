@@ -106,6 +106,20 @@ more text
 
 other text
 
+A list in columns:
+
+- A
+- B
+- C
+
+A line block after the list is not part of its last item.
+<br/>
+
+Acknowledgements:
+
+* Alice
+* Bob
+
 <a id="text-that-looks-like-markdown"></a>
 
 ## Text that looks like Markdown

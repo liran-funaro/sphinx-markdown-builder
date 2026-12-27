@@ -94,6 +94,20 @@ more text
 
 other text
 
+A list in columns:
+
+* A
+* B
+* C
+
+A line block after the list is not part of its last item.
+<br/>
+
+Acknowledgements:
+
+* Alice
+* Bob
+
 ## Text that looks like Markdown
 
 \# not a heading
