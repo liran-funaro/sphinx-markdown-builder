@@ -155,6 +155,17 @@ A raw block indented right after a paragraph is a definition
 After the raw blocks.
 
 
+PlantUML diagrams
+-----------------
+
+.. uml:: static/diagram.puml
+
+.. uml::
+   :caption: An inline diagram
+
+   Alice -> Bob: Hello
+
+
 Referencing terms from a glossary
 ---------------------------------
 
