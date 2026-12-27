@@ -92,7 +92,7 @@ Upon accepting your PR, developers will make additional effort to resolve these 
 
 ## Releases
 
-A release goes out on the first Monday of each month, when `main` has changes since the last one.
+A release PR opens on the first Monday of each month, when `main` has changes since the last release.
 A merged pull request ships in the next release, and the notes of each release are in [CHANGELOG.md](CHANGELOG.md).
 
 1. The [release PR workflow](.github/workflows/release-pr.yaml) opens a pull request that bumps the version with
@@ -103,7 +103,9 @@ A merged pull request ships in the next release, and the notes of each release a
    maintainer's approval, uploads it to PyPI, then tags it and creates the GitHub release.
 
 To release between scheduled dates, run the release PR workflow by hand from the Actions tab. While a release PR is
-open, the workflow leaves it as it is; to regenerate its notes, close it and run the workflow again.
+open, the workflow leaves it as it is; to regenerate its notes, close it and run the workflow again. If another pull
+request is merged while the release PR is open, close the release PR and run the workflow again, so the notes
+include it.
 
 
 ## Reading List
