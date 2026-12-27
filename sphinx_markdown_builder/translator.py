@@ -378,6 +378,10 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
 
     def visit_image(self, node):
         """Image directive."""
+        if self.status.plain_text:
+            # A code block can't show an image, so it keeps only the image's alt text, as a link keeps its text.
+            self.add(node.get("alt", ""))
+            return
         uri = escape.link_destination(node["uri"])
         alt = escape.alt_text(node.attributes.get("alt", "image"))
         # We don't need to add EOL before/after the image.
@@ -529,7 +533,11 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         self._push_context(contexts.Indent("> "))
 
     def visit_problematic(self, node):
-        self.add(f"```\n{node.astext()}\n```", prefix_eol=2, suffix_eol=2)
+        if self.status.plain_text:
+            # In a code block, the source text stays on its line instead of opening a fence inside the fence.
+            self.add(node.astext())
+        else:
+            self.add(f"```\n{node.astext()}\n```", prefix_eol=2, suffix_eol=2)
         raise nodes.SkipNode
 
     @pushing_status

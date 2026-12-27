@@ -113,3 +113,16 @@ def test_problematic():
         mt.dispatch_visit(node)
     mt.add("suffix")
     assert mt.astext() == "prefix\n\n```\ntext\n```\n\nsuffix\n"
+
+
+def test_problematic_in_code_block():
+    # A problematic node in a parsed-literal comes from a reference Sphinx can't resolve, which also fails the build's
+    # warning check, so the golden files can't show it.
+    mt = make_mock()
+    mt._push_status(plain_text=True)  # pylint: disable=protected-access
+    node = docutils.nodes.problematic(text="text")
+    mt.add("prefix ")
+    with pytest.raises(docutils.nodes.SkipNode):
+        mt.dispatch_visit(node)
+    mt.add(" suffix")
+    assert mt.astext() == "prefix text suffix\n"
