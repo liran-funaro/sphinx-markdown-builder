@@ -100,6 +100,9 @@ A list in columns:
 * B
 * C
 
+A line block after the list is not part of its last item.
+<br/>
+
 Acknowledgements:
 
 * Alice

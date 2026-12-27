@@ -668,10 +668,14 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
 
     depart_bullet_list = _end_list
 
-    @pushing_status
     def visit_hlist(self, node):
         # hlist > hlistcol > bullet_list: Sphinx splits one bullet list into a list per column; render them as one.
         self._push_status(join_lists=True)
+
+    def depart_hlist(self, node):
+        self._pop_status()
+        # The last column ended with one line break, so the content after the hlist could join its last item.
+        self.ensure_eol(2)
 
     @pushing_context
     def visit_list_item(self, node):
