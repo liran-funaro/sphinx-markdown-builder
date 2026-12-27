@@ -97,6 +97,14 @@ H2O, x^2, 1, [CIT2002] and an inline target
 inwordemphasis and `a` `b`, but a cross-reference is a link: print()
 ```
 
+A production list is a code block of its grammar:
+
+```
+try_stmt  ::= try1_stmt | try2_stmt
+try1_stmt ::= "try" ":" suite
+              ("except" [expression ["," target]] ":" suite)+
+```
+
 <a id="line-block"></a>
 
 # Line Block
