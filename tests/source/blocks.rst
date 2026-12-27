@@ -83,6 +83,17 @@ Inline: ``a`b`` and ```x```.
    x = 1
    ```
 
+Mermaid Diagram
+---------------
+
+.. mermaid::
+   :caption: A login sequence
+   :title: Login
+
+   sequenceDiagram
+       User->>Server: Login
+       Server-->>User: OK
+
 
 ==========
 Line Block
