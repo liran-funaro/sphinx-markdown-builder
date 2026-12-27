@@ -195,6 +195,8 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         if key is not None and any(outer.nesting_key == key for outer in self._ctx_queue):
             # It doesn't nest (see `contexts.Base.nesting_key`), so its content joins the open context.
             ctx = contexts.Base()
+        # Where Markdown doesn't render (e.g., in a code block), the context renders as plain text (see `make_plain`).
+        ctx.plain_text = self.status.plain_text
         self._ctx_queue.append(ctx)
 
     def _pop_context(self, _node=None, count=1):
@@ -203,7 +205,10 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
                 break
 
             last_ctx = self._ctx_queue.pop()
-            self.ctx.add(last_ctx.make(), last_ctx.params)
+            if last_ctx.plain_text:
+                self.ctx.add(last_ctx.make_plain(), last_ctx.plain_params)
+            else:
+                self.ctx.add(last_ctx.make(), last_ctx.params)
 
     @property
     def status(self) -> contexts.Status:
@@ -373,6 +378,10 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
 
     def visit_image(self, node):
         """Image directive."""
+        if self.status.plain_text:
+            # A code block can't show an image, so it keeps only the image's alt text, as a link keeps its text.
+            self.add(node.get("alt", ""))
+            return
         uri = escape.link_destination(node["uri"])
         alt = escape.alt_text(node.attributes.get("alt", "image"))
         # We don't need to add EOL before/after the image.
@@ -501,28 +510,34 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
     @pushing_status
     def visit_literal(self, node):
         self._push_status(escape_text=False)
-        self._push_context(contexts.InlineCode())
+        # A cross-reference role (e.g., `:py:func:`) renders its target as a `literal` with the `xref` class.
+        self._push_context(contexts.InlineCode(is_xref="xref" in node.get("classes", ())))
 
     @pushing_context
     @pushing_status
     def visit_literal_block(self, node):
-        self._push_status(escape_text=False, preserve_line_breaks=True)
         # Sphinx sets `language` on every literal_block (the `Code` directive and `HighlightLanguageTransform`).
         # docutils and Sphinx < 2 kept it in `classes` (["code", <lang>]), which no supported Sphinx produces.
         self._push_context(contexts.CodeBlock(node.get("language", "")))
+        # A code block can't hold Markdown: the inline nodes of a parsed-literal render as plain text.
+        self._push_status(escape_text=False, preserve_line_breaks=True, plain_text=True)
 
     @pushing_context
     @pushing_status
     def visit_doctest_block(self, node):
-        self._push_status(escape_text=False, preserve_line_breaks=True)
         self._push_context(contexts.CodeBlock("pycon"))
+        self._push_status(escape_text=False, preserve_line_breaks=True, plain_text=True)
 
     @pushing_context
     def visit_block_quote(self, node):
         self._push_context(contexts.Indent("> "))
 
     def visit_problematic(self, node):
-        self.add(f"```\n{node.astext()}\n```", prefix_eol=2, suffix_eol=2)
+        if self.status.plain_text:
+            # In a code block, the source text stays on its line instead of opening a fence inside the fence.
+            self.add(node.astext())
+        else:
+            self.add(f"```\n{node.astext()}\n```", prefix_eol=2, suffix_eol=2)
         raise nodes.SkipNode
 
     @pushing_status
@@ -615,8 +630,8 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
 
     def _add_anchor(self, anchor: str):
         content = f'<a id="{escape.html_quote(anchor)}"></a>'
-        # Prevent adding the same anchor twice in the same context
-        if content not in self.ctx.content:
+        # Prevent adding the same anchor twice in the same context. Plain text (e.g., a code block) has no anchors.
+        if not self.status.plain_text and content not in self.ctx.content:
             self.add(content, prefix_eol=2, suffix_eol=1)
 
     def visit_target(self, node):
