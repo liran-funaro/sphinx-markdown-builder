@@ -441,13 +441,17 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
     #     Sphinx >= 8.2: the whole aligned line, e.g., `try_stmt  ::= try1_stmt | try2_stmt\n`:
     #       literal_strong (the rule name, ids="grammar-token-<name>"), Text "  ::= ",
     #       reference > literal (token references), Text, ending with "\n"
-    #     Sphinx < 8.2: only the right-hand side, e.g., ` "try" ":" suite`, with no line break
+    #     Sphinx < 8.2: only the right-hand side as written after the colon, e.g., ` "try" ":" suite`, no line break
     ################################################################################
 
     def visit_production(self, node):
         if sphinx.version_info < (8, 2):
-            # The rule names are not aligned, as that would need the longest name in the list.
-            self.add(f"{node['tokenname']} ::=" if node["tokenname"] else "   ")
+            # We strip the right-hand side and align the rule names to the longest one, as Sphinx >= 8.2 does.
+            width = max(len(production["tokenname"]) for production in node.parent)
+            separator = "::=" if node["tokenname"] else "   "
+            self.add(f"{node['tokenname'].ljust(width)} {separator} {node.astext().strip()}")
+            self.ensure_eol()
+            raise nodes.SkipNode
 
     def depart_production(self, node):
         self.ensure_eol()

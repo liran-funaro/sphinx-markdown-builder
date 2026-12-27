@@ -124,8 +124,11 @@ def test_production_before_sphinx_8_2(monkeypatch):
     monkeypatch.setattr(sphinx, "version_info", (8, 1, 3, "final", 0))
     mt = make_mock()
     productions = [
+        addnodes.production("", "try1_stmt | try2_stmt", tokenname="try_stmt"),
         addnodes.production("", ' "try" ":" suite', tokenname="try1_stmt"),
         addnodes.production("", " handlers", tokenname=""),
     ]
     addnodes.productionlist("", *productions).walkabout(mt)
-    assert mt.astext() == '```\ntry1_stmt ::= "try" ":" suite\n    handlers\n```\n'
+    assert mt.astext() == (
+        '```\ntry_stmt  ::= try1_stmt | try2_stmt\ntry1_stmt ::= "try" ":" suite\n              handlers\n```\n'
+    )
