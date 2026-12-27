@@ -148,6 +148,8 @@ Alice -> Bob: Hi
 Alice -> Bob: Hello
 ```
 
+*An inline diagram*
+
 <a id="referencing-terms-from-a-glossary"></a>
 
 ## Referencing terms from a glossary

@@ -161,6 +161,7 @@ PlantUML diagrams
 .. uml:: static/diagram.puml
 
 .. uml::
+   :caption: An inline diagram
 
    Alice -> Bob: Hello
 

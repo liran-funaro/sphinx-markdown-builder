@@ -141,6 +141,8 @@ Alice -> Bob: Hi
 Alice -> Bob: Hello
 ```
 
+*An inline diagram*
+
 ## Referencing terms from a glossary
 
 Some other text that refers to [Glossary2-Term2](glossaries.md#term-Glossary2-Term2).
