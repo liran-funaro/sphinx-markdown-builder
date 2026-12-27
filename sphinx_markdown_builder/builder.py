@@ -5,8 +5,10 @@ Custom docutils builder for Markdown.
 import os
 import posixpath
 import shutil
+import urllib.parse
 from contextlib import contextmanager
 
+import sphinx
 from docutils import nodes
 from sphinx import addnodes
 from sphinx.application import Sphinx
@@ -84,8 +86,9 @@ class MarkdownBuilder(Builder):
         - Resolved, not as read: before resolution, a cross-reference is a `pending_xref` that only its domain knows
           how to resolve, and a table of contents is a `toctree` node with no links yet.
 
-        Writing the pages then resolves each one again, which costs build time. The alternatives avoid it at another
-        cost:
+        Writing the pages then resolves each one again, which costs build time: each page is loaded from disk again,
+        since resolving it here drops its cached copy, and extensions' `doctree-resolved` handlers run on it once more.
+        The alternatives avoid it at another cost:
         - Anchor every id, as the HTML builder does with its `id` attributes. That is what the two options do, and it
           adds an anchor line for every section and signature, even those nothing links to.
         - Fix the anchors in each written file after all pages are written, as the Texinfo builder does in its single
@@ -97,18 +100,23 @@ class MarkdownBuilder(Builder):
             return
         # An incremental build rewrites only changed pages. A page that is not rewritten keeps the anchors it had, even
         # when a changed page adds a link to it. A full build (-E) adds the anchor.
+        # Sphinx 9 warns when `tags` is missing, and Sphinx 11 requires it. Earlier versions don't accept it.
+        resolve_kwargs = {"tags": self.tags} if sphinx.version_info >= (9,) else {}
         with logging.suppress_logging():
             for doc_name in self.env.found_docs:
                 page_uri = posixpath.normpath(self.get_target_uri(doc_name))
-                for node in self.env.get_and_resolve_doctree(doc_name, self).findall(nodes.reference):
+                doctree = self.env.get_and_resolve_doctree(doc_name, self, **resolve_kwargs)
+                for node in doctree.findall(nodes.reference):
                     # A link to the same page has `refid` (see Sphinx's `make_refnode`). Any other link has `refuri`,
                     # relative to the page the link is on, with the id after `#`. An external URL matches no page.
+                    # A link written by hand keeps its percent-encoding (`%28` for `(`), and a browser decodes it to
+                    # match the id.
                     uri, _, ref_id = node.get("refuri", "").partition("#")
                     if node.get("refid"):
                         self.linked_ids.add((page_uri, node["refid"]))
                     elif ref_id:
                         target_uri = posixpath.join(posixpath.dirname(page_uri), uri) if uri else page_uri
-                        self.linked_ids.add((posixpath.normpath(target_uri), ref_id))
+                        self.linked_ids.add((posixpath.normpath(target_uri), urllib.parse.unquote(ref_id)))
 
     def write_doc(self, docname: str, doctree: nodes.document):
         self.current_doc_name = docname
