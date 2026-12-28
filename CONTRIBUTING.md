@@ -102,10 +102,11 @@ A merged pull request ships in the next release, and the notes of each release a
 3. The [release workflow](.github/workflows/release.yaml) tests and builds the merged commit, waits for the
    maintainer's approval, uploads it to PyPI, then tags it and creates the GitHub release.
 
-To release between scheduled dates, run the release PR workflow by hand from the Actions tab. While a release PR is
-open, the workflow leaves it as it is; to regenerate its notes, close it and run the workflow again. If another pull
-request is merged while the release PR is open, close the release PR and run the workflow again, so the notes
-include it.
+To release between scheduled dates, run the release PR workflow by hand from the Actions tab.
+
+While the release PR is open, every merge to `main` regenerates it, so its version and notes cover the new changes.
+A release PR that is behind `main` can't merge. Don't update its branch by hand, and edit its notes just before
+merging, because a regeneration replaces them.
 
 
 ## Reading List

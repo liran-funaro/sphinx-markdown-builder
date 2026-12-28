@@ -1,6 +1,7 @@
 name: Release PR
 
 # On the first Monday of the month, opens a PR that bumps the version and adds the release notes to CHANGELOG.md.
+# Each later merge to main regenerates it, so its version and notes cover main when it merges.
 # Merging it starts the release workflow (release.yaml).
 
 on:
@@ -8,6 +9,8 @@ on:
     # Cron can't express "first Monday" (a day-of-month and a weekday match either), so it runs every Monday
     # and the job skips the other Mondays.
     - cron: "23 7 * * 1"
+  push:
+    branches: [ main ]
   workflow_dispatch:
     inputs:
       part:
@@ -52,15 +55,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%-d)" -gt 7 ]; then
-            echo "Not the first Monday of the month."
-            exit 0
-          fi
-          # Regenerating would overwrite the notes edited in the open PR. To regenerate, close it and run again.
-          if [ "$(gh pr list --head release --state open --json number --jq length)" != 0 ]; then
-            echo "A release PR is already open."
-            exit 0
-          fi
+          open=$(gh pr list --head release --state open --json number --jq length)
+          case "$GITHUB_EVENT_NAME" in
+            schedule)
+              if [ "$(date -u +%-d)" -gt 7 ]; then
+                echo "Not the first Monday of the month."
+                exit 0
+              fi
+              # A merge to main already regenerates an open release PR.
+              if [ "$open" != 0 ]; then
+                echo "A release PR is already open."
+                exit 0
+              fi
+              ;;
+            push)
+              # Also the push from merging the release PR itself, which is no longer open by then.
+              if [ "$open" = 0 ]; then
+                echo "No release PR is open."
+                exit 0
+              fi
+              ;;
+          esac
           last=$(git describe --tags --abbrev=0)
           if [ -z "$(git log --oneline "$last..HEAD")" ]; then
             echo "Nothing changed since $last."
@@ -150,13 +165,19 @@ jobs:
         run: |
           {
             printf '#### Type of change\n\n- Release\n\n#### Description\n\n'
-            printf 'Release %s. Edit the notes in `CHANGELOG.md` before merging; merging publishes the release.\n\n' "$version"
+            printf 'Release %s. Each merge to `main` regenerates this PR, so edit the notes in `CHANGELOG.md` just before\n' "$version"
+            printf 'merging. Merging publishes the release.\n\n'
             cat "$RUNNER_TEMP/notes.md"
           } > "$RUNNER_TEMP/body.md"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C release
           git commit -s -a -m "Release $version"
-          # The branch is left from the previous release, so it is replaced.
+          # Replaces the branch: the one left from the previous release, or the open PR's, including its notes
+          # and any merge from main made with "Update branch".
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" release
-          gh pr create --base main --head release --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
+          if [ "$(gh pr list --head release --state open --json number --jq length)" != 0 ]; then
+            gh pr edit release --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head release --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
+          fi
