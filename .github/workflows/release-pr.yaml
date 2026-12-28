@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "Version part to bump (auto: minor if a PR is [BREAKING], otherwise patch)"
+        description: "Version part to bump (auto: minor if a PR is [BREAKING], otherwise patch). A later merge to main regenerates the PR with auto, so run this again after it."
         type: choice
         options: [ auto, patch, minor, major ]
         default: auto
