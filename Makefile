@@ -9,7 +9,7 @@ BUILD_DIR         = $(TESTS_DIR)/docs-build
 EXPECTED_DIR      = $(TESTS_DIR)/expected
 DIST_DIR         ?= dist
 
-.PHONY: help clean test test-diff diff meld release
+.PHONY: help clean test test-diff diff meld
 
 # Put it first so that "make" without argument is like "make help".
 help:
@@ -79,8 +79,3 @@ dist:
 	@mkdir -p "$(DIST_DIR)"
 	@rm -rf "$(DIST_DIR)"/*
 	python3 -m build
-
-
-.PHONY: release
-release: dist
-	python3 -m twine upload --repository sphinx-markdown-builder dist/*

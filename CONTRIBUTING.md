@@ -90,6 +90,25 @@ Important
 Upon accepting your PR, developers will make additional effort to resolve these discrepancies and make the tests pass.
 
 
+## Releases
+
+A release PR opens on the first Monday of each month, when `main` has changes since the last release.
+A merged pull request ships in the next release, and the notes of each release are in [CHANGELOG.md](CHANGELOG.md).
+
+1. The [release PR workflow](.github/workflows/release-pr.yaml) opens a pull request that bumps the version with
+   `bumpver` and adds the release notes to `CHANGELOG.md`. It bumps the minor version if a merged pull request title
+   starts with `[BREAKING]`, and the patch version otherwise.
+2. The maintainer reviews the notes and merges the pull request.
+3. The [release workflow](.github/workflows/release.yaml) tests and builds the merged commit, waits for the
+   maintainer's approval, uploads it to PyPI, then tags it and creates the GitHub release.
+
+To release between scheduled dates, run the release PR workflow by hand from the Actions tab.
+
+While the release PR is open, every merge to `main` regenerates it, so its version and notes cover the new changes.
+A release PR that is behind `main` can't merge. Don't update its branch by hand, and edit its notes just before
+merging, because a regeneration replaces them.
+
+
 ## Reading List
 
 * [GitHub Flow](http://scottchacon.com/2011/08/31/github-flow.html)

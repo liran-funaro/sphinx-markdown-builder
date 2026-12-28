@@ -307,7 +307,7 @@ max-positional-arguments = 6
 
 ### 15. Release-neutral changes
 
-**What:** A PR leaves version strings alone, because the maintainer bumps them with `bumpver` at release time (see `AGENTS.md`). New syntax has to run on every Python version that `requires-python` in `pyproject.toml` allows.
+**What:** A PR leaves version strings alone, because the release PR bumps them with `bumpver` (see [Releases](../../../CONTRIBUTING.md#releases)). New syntax has to run on every Python version that `requires-python` in `pyproject.toml` allows.
 
 **Why:** Version bumps in PRs cause conflicts between PRs, and syntax newer than `requires-python` allows breaks CI.
 

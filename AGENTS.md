@@ -57,6 +57,8 @@ RST documentation sources.
 - Version is managed via `bumpver` in `pyproject.toml`.
 - Version strings appear in multiple files; use `bumpver` to update them consistently.
 - Do not manually edit version numbers across files.
+- Releases are automated: see [Releases](CONTRIBUTING.md#releases). Don't bump the version or edit `CHANGELOG.md` in a
+  feature PR; the release PR does both.
 
 ## Pull Requests
 
