@@ -23,4 +23,9 @@ version: 0.6.11
 | Union | int \| None |
 | `example()` | **Important** |
 | Empty |  |
+| Lines | First **line**<br/>See `example()` |
+| Nested | Before<br/>Indented<br/><br/><br/>After |
+| Blank edges | <br/>Middle<br/> |
+| List | * <br/>Second<br/>* <br/> |
+| Empty block | <br/><br/><br/>After. |
 | Paragraphs | First paragraph.<br/><br/>Second paragraph. |
