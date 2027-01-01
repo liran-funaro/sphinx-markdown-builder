@@ -454,21 +454,19 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         self.add("<br/>", prefix_eol=1, suffix_eol=1)
 
     def depart_line_block(self, node):
-        # Docutils nests indented lines in another line_block within the same sequence of lines.
-        if isinstance(node.parent, nodes.line_block) and self._in_table_entry():
-            self._pop_table_line()
-        else:
-            self._pop_context()
-
-    def _pop_table_line(self):
-        line = self._ctx_queue.pop()
-        # A wrapper (e.g., line > inline > line in sphinx-needs) can contain just blank lines.
-        # Keep them as content without consuming the pending EOL between text lines.
-        if all(part is BLANK_LINE for part in line.content):
-            self.ctx.content.extend(line.content)
-        else:
-            # Table.make_row converts EOLs between lines. A suffix leaves no trailing break.
-            self.ctx.add(line.make(), suffix_eol=1)
+        if self._in_table_entry():
+            # Docutils nests indented lines in another line_block within the same sequence of lines.
+            if isinstance(node.parent, nodes.line_block):
+                self._pop_table_line()
+                return
+            if self.ctx.content and all(part is BLANK_LINE for part in self.ctx.content):
+                blanks = self._ctx_queue.pop()
+                # The final <br/> counts as one EOL. Inside a container, keep a real newline as well
+                # so Indent can prefix the first line of the next block.
+                suffix_eol = 1 if isinstance(self.ctx, contexts.Table) else 2
+                self.ctx.add(contexts.BlankLines(blanks.make()), blanks.params, suffix_eol=suffix_eol)
+                return
+        self._pop_context()
 
     def _in_table_entry(self) -> bool:
         # A closer NoLineBreak context (e.g., a footnote) replaces EOLs with spaces before Table.make_row sees them.
@@ -477,6 +475,16 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
             None,
         )
         return isinstance(boundary, contexts.Table) and boundary.is_entry
+
+    def _pop_table_line(self):
+        line = self._ctx_queue.pop()
+        # Each empty <line/> adds a BLANK_LINE. A nested line_block can pass several up, and a line
+        # whose children render nothing passes none. Preserve the pending EOL between text lines.
+        if all(part is BLANK_LINE for part in line.content):
+            self.ctx.content.extend(line.content)
+        else:
+            # Table.make_row converts EOLs between lines. A suffix leaves no trailing break.
+            self.ctx.add(line.make(), suffix_eol=1)
 
     ################################################################################
     # Definition / Glossaries

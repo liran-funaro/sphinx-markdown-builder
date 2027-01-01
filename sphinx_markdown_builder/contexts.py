@@ -14,6 +14,10 @@ class UniqueString(str):
     pass
 
 
+class BlankLines(str):
+    """The rendered breaks of a table line block containing only empty lines."""
+
+
 CONTENT_START = UniqueString("content start")
 EOL = "\n"
 SPACE = " "
@@ -165,6 +169,9 @@ class Base:
 
     def _iter_reverse_char(self) -> Iterator[str]:
         for value in reversed(self.content):
+            if isinstance(value, BlankLines):
+                # The last <br/> ends a line. Its '>' stops the count before any earlier blanks.
+                yield EOL
             yield from reversed(value)
 
         yield CONTENT_START

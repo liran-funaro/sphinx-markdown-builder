@@ -46,6 +46,23 @@ Tables
      - |
 
        After.
+   * - Two blank lines
+     - |
+       |
+
+       After.
+   * - Note
+     - .. note::
+
+          |
+
+          * Alpha
+          * Beta
+   * - Footnote
+     - See [#note]_
+
+       .. [#note] | First
+                  | Second
    * - Paragraphs
      - First paragraph.
 
