@@ -5,7 +5,7 @@ Characters that should be escaped in Markdown:
 ----------------------------------------------
 Emphasis chars: * and _
   Emphasis char prefix/postfix should have a non-space char to its right/left.
-  _ prefix/postfix must have a space char to its left/right (or beginning/end of the text).
+  _ prefix/postfix must have a space or punctuation char to its left/right (or beginning/end of the text).
   We cannot make the destination between prefix/postfix in regular expression, so we will enforce both for all.
 Quote/Title: > and #
   Should only precede by space chars in the line.
@@ -46,9 +46,9 @@ Escape char: \
 
 import re
 
-# Markdown syntax anywhere in the text (`_` only at the start of a word),
+# Markdown syntax anywhere in the text (`_` only where it can open emphasis: not after a letter or digit),
 # and a heading, quote or bullet-list marker at the start of a line.
-ESCAPE_RE = re.compile(r"([\\*`\[\]<]|^[#>+-]|(?:^|(?<=\s|_))_)", re.M)
+ESCAPE_RE = re.compile(r"([\\*`\[\]<]|^[#>+-]|(?:^|(?<=\W|_))_)", re.M)
 # The `.` or `)` of an ordered-list marker at the start of a line (`1. `), but not of a number (`1.10`).
 ORDERED_LIST_RE = re.compile(r"^(\d+)([.)])(?=\s|$)", re.M)
 # A bare link destination: no spaces or angle brackets, and parentheses only in balanced pairs (one level deep).

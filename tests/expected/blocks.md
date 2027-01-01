@@ -108,6 +108,8 @@ reStructuredText would start a list at these markers, but not on the continuatio
 \+ not a list
 \- 5 degrees overnight, a mid-line - stays.
 
+An underscore after punctuation or a combining mark, as in api::\_impl_::x, (\_foo_), “\_bar_” and café\_name, but not in snake_case_name.
+
 ## Raw blocks
 
 Before the raw blocks, with inline <b>*bold*</b> HTML.
