@@ -16,7 +16,7 @@ Tables
    :header-rows: 1
 
    * - Name
-     - Description
+     - | Description
    * - Short
      - A much longer description
    * - Union
@@ -25,6 +25,57 @@ Tables
      - **Important**
    * - Empty
      -
+   * - Lines
+     - | First **line**
+       | See ``example()``
+   * - Nested
+     - | Before
+       |   Indented
+       |
+       |
+       | After
+   * - Blank edges
+     - |
+       | Middle
+       |
+   * - List
+     - * |
+         | Second
+       * |
+   * - Empty block
+     - |
+
+       After.
+   * - Two blank lines
+     - |
+       |
+
+       After.
+   * - Note
+     - .. note::
+
+          |
+
+          * Alpha
+          * Beta
+   * - Sublist
+     - * |
+
+         * Nested
+   * - Blank item
+     - * |
+       * Second
+   * - Blank note
+     - .. note::
+
+          |
+
+       After.
+   * - Footnote
+     - See [#note]_
+
+       .. [#note] | First
+                  | Second
    * - Paragraphs
      - First paragraph.
 

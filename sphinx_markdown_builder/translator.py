@@ -41,6 +41,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 VISIT_DEPART_PATTERN = re.compile("(visit|depart)_(.+)")
 SKIP = contexts.UniqueString("skip")
+BLANK_LINE = contexts.UniqueString("<br/>")
 
 DOC_INFO_FIELDS = "author", "contact", "copyright", "date", "organization", "revision", "status", "version"
 
@@ -444,8 +445,44 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
         self._push_context(contexts.Base(contexts.BaseParams(1, 1)))
 
     def depart_line(self, node):
+        if self._in_table_entry():
+            if not node.children:
+                self.ctx.content.append(BLANK_LINE)
+            self._pop_table_line()
+            return
         self._pop_context()
         self.add("<br/>", prefix_eol=1, suffix_eol=1)
+
+    def depart_line_block(self, node):
+        if self._in_table_entry():
+            # Docutils nests indented lines in another line_block within the same sequence of lines.
+            if isinstance(node.parent, nodes.line_block):
+                self._pop_table_line()
+                return
+            if self.ctx.content and all(part is BLANK_LINE for part in self.ctx.content):
+                blanks = self._ctx_queue.pop()
+                # Keep all <br/> if the block ends the context; join_content drops the last one before a real EOL.
+                self.ctx.add(contexts.BlankLines(blanks.make()), blanks.params)
+                return
+        self._pop_context()
+
+    def _in_table_entry(self) -> bool:
+        # A closer NoLineBreak context (e.g., a footnote) replaces EOLs with spaces before Table.make_row sees them.
+        boundary = next(
+            (ctx for ctx in reversed(self._ctx_queue) if isinstance(ctx, (contexts.Table, contexts.NoLineBreak))),
+            None,
+        )
+        return isinstance(boundary, contexts.Table) and boundary.is_entry
+
+    def _pop_table_line(self):
+        line = self._ctx_queue.pop()
+        # Each empty <line/> adds a BLANK_LINE. A nested line_block can pass several up, and a line
+        # whose children render nothing passes none. Preserve the pending EOL between text lines.
+        if all(part is BLANK_LINE for part in line.content):
+            self.ctx.content.extend(line.content)
+        else:
+            # Table.make_row converts EOLs between lines. A suffix leaves no trailing break.
+            self.ctx.add(line.make(), suffix_eol=1)
 
     ################################################################################
     # Definition / Glossaries

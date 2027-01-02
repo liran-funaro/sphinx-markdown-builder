@@ -14,6 +14,10 @@ class UniqueString(str):
     pass
 
 
+class BlankLines(str):
+    """Rendered content that ends with the breaks of a table line block containing only empty lines."""
+
+
 CONTENT_START = UniqueString("content start")
 EOL = "\n"
 SPACE = " "
@@ -193,7 +197,17 @@ class Base:
 
     def make(self) -> str:
         """Generate the context's content"""
-        return "".join(self.content)
+        return join_content(self.content)
+
+
+def join_content(parts: List[str]) -> str:
+    """Join content parts, dropping a blank line block's final `<br/>` when an actual newline follows it."""
+    content = "".join(
+        part.removesuffix("<br/>") if isinstance(part, BlankLines) and following.startswith(EOL) else part
+        for part, following in zip(parts, [*parts[1:], ""])
+    )
+    # Let the parent context drop the final `<br/>` if its own newline follows this content.
+    return BlankLines(content) if parts and isinstance(parts[-1], BlankLines) else content
 
 
 def is_content_start(value: str) -> bool:
@@ -450,7 +464,7 @@ class Table(Base):  # pylint: disable=too-many-instance-attributes
 
     @staticmethod
     def make_row(row):
-        return ["".join(entries).replace("\n", "<br/>").replace("|", r"\|") for entries in row]
+        return [join_content(entries).replace("\n", "<br/>").replace("|", r"\|") for entries in row]
 
 
 class Indent(Base):
@@ -475,12 +489,15 @@ class Indent(Base):
 
     def make(self):
         content = super().make()
+        content_type = type(content)
         if self.support_multi_line_break:
             content = replace_multi_line_break(content)
         content = textwrap.indent(content, self.prefix, predicate=(lambda _: True) if self.empty else None)
-        if self.first_prefix is None:
-            return content
-        return content.replace(self.prefix, self.first_prefix, 1)
+        if content.startswith(EOL):
+            content = self.prefix + content
+        if self.first_prefix is not None:
+            content = content.replace(self.prefix, self.first_prefix, 1)
+        return content_type(content)
 
 
 def replace_multi_line_break(value: str):
