@@ -58,6 +58,10 @@ Tables
 
           * Alpha
           * Beta
+   * - Sublist
+     - * |
+
+         * Nested
    * - Footnote
      - See [#note]_
 

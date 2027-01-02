@@ -461,10 +461,8 @@ class MarkdownTranslator(SphinxTranslator):  # pylint: disable=too-many-public-m
                 return
             if self.ctx.content and all(part is BLANK_LINE for part in self.ctx.content):
                 blanks = self._ctx_queue.pop()
-                # The final <br/> counts as one EOL. Inside a container, keep a real newline as well
-                # so Indent can prefix the first line of the next block.
-                suffix_eol = 1 if isinstance(self.ctx, contexts.Table) else 2
-                self.ctx.add(contexts.BlankLines(blanks.make()), blanks.params, suffix_eol=suffix_eol)
+                # Keep all <br/> if the block ends the context; join_content drops the last one before a real EOL.
+                self.ctx.add(contexts.BlankLines(blanks.make()), blanks.params)
                 return
         self._pop_context()
 

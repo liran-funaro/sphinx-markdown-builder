@@ -29,6 +29,7 @@ version: 0.6.11
 | List | * <br/>Second<br/>* <br/> |
 | Empty block | <br/><br/>After. |
 | Two blank lines | <br/><br/><br/>After. |
-| Note | > [!NOTE]<br/>> <br/><br/>> * Alpha<br/>> * Beta |
+| Note | > [!NOTE]<br/>> <br/>> * Alpha<br/>> * Beta |
+| Sublist | * <br/>  * Nested |
 | Footnote | See <sup>[1](#note)</sup><br/><br/>* <a id='note'>**[1]**</a> First <br/> Second <br/> |
 | Paragraphs | First paragraph.<br/><br/>Second paragraph. |

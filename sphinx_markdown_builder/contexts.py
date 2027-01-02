@@ -169,9 +169,6 @@ class Base:
 
     def _iter_reverse_char(self) -> Iterator[str]:
         for value in reversed(self.content):
-            if isinstance(value, BlankLines):
-                # The last <br/> ends a line. Its '>' stops the count before any earlier blanks.
-                yield EOL
             yield from reversed(value)
 
         yield CONTENT_START
@@ -200,7 +197,19 @@ class Base:
 
     def make(self) -> str:
         """Generate the context's content"""
-        return "".join(self.content)
+        return join_content(self.content)
+
+
+def join_content(parts: List[str]) -> str:
+    """Join content parts, dropping a blank line block's final `<br/>` when an actual newline follows it."""
+    return "".join(
+        (
+            part.removesuffix("<br/>")
+            if isinstance(part, BlankLines) and idx + 1 < len(parts) and parts[idx + 1].startswith(EOL)
+            else part
+        )
+        for idx, part in enumerate(parts)
+    )
 
 
 def is_content_start(value: str) -> bool:
@@ -457,7 +466,7 @@ class Table(Base):  # pylint: disable=too-many-instance-attributes
 
     @staticmethod
     def make_row(row):
-        return ["".join(entries).replace("\n", "<br/>").replace("|", r"\|") for entries in row]
+        return [join_content(entries).replace("\n", "<br/>").replace("|", r"\|") for entries in row]
 
 
 class Indent(Base):
@@ -485,6 +494,8 @@ class Indent(Base):
         if self.support_multi_line_break:
             content = replace_multi_line_break(content)
         content = textwrap.indent(content, self.prefix, predicate=(lambda _: True) if self.empty else None)
+        if content.startswith(EOL):
+            content = self.prefix + content
         if self.first_prefix is None:
             return content
         return content.replace(self.prefix, self.first_prefix, 1)
