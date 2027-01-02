@@ -62,6 +62,15 @@ Tables
      - * |
 
          * Nested
+   * - Blank item
+     - * |
+       * Second
+   * - Blank note
+     - .. note::
+
+          |
+
+       After.
    * - Footnote
      - See [#note]_
 

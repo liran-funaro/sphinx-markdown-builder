@@ -15,7 +15,7 @@ class UniqueString(str):
 
 
 class BlankLines(str):
-    """The rendered breaks of a table line block containing only empty lines."""
+    """Rendered content that ends with the breaks of a table line block containing only empty lines."""
 
 
 CONTENT_START = UniqueString("content start")
@@ -202,14 +202,12 @@ class Base:
 
 def join_content(parts: List[str]) -> str:
     """Join content parts, dropping a blank line block's final `<br/>` when an actual newline follows it."""
-    return "".join(
-        (
-            part.removesuffix("<br/>")
-            if isinstance(part, BlankLines) and idx + 1 < len(parts) and parts[idx + 1].startswith(EOL)
-            else part
-        )
-        for idx, part in enumerate(parts)
+    content = "".join(
+        part.removesuffix("<br/>") if isinstance(part, BlankLines) and following.startswith(EOL) else part
+        for part, following in zip(parts, [*parts[1:], ""])
     )
+    # Let the parent context drop the final `<br/>` if its own newline follows this content.
+    return BlankLines(content) if parts and isinstance(parts[-1], BlankLines) else content
 
 
 def is_content_start(value: str) -> bool:
@@ -491,14 +489,15 @@ class Indent(Base):
 
     def make(self):
         content = super().make()
+        content_type = type(content)
         if self.support_multi_line_break:
             content = replace_multi_line_break(content)
         content = textwrap.indent(content, self.prefix, predicate=(lambda _: True) if self.empty else None)
         if content.startswith(EOL):
             content = self.prefix + content
-        if self.first_prefix is None:
-            return content
-        return content.replace(self.prefix, self.first_prefix, 1)
+        if self.first_prefix is not None:
+            content = content.replace(self.prefix, self.first_prefix, 1)
+        return content_type(content)
 
 
 def replace_multi_line_break(value: str):
